@@ -1,5 +1,7 @@
 # finetune (development version)
 
+* `tune_sim_anneal()` now respects `control_sim_anneal(save_workflow = FALSE)` and no longer forces `save_workflow = TRUE` during tuning (#122).
+
 # finetune 1.3.0
 
 * A bug was fixed where `NULL` results generated during simulated annealing would cause errors when logging. 

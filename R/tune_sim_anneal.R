@@ -381,7 +381,6 @@ tune_sim_anneal_workflow <-
     # Check or generate initial results
 
     control_init <- parsnip::condense_control(control, tune::control_grid())
-    control_init$save_workflow <- TRUE
     initial <-
       tune::check_initial(
         initial,
@@ -398,6 +397,7 @@ tune_sim_anneal_workflow <-
 
     y_names <- get_outcome_names(object, resamples)
     # For the above, make changes to tune to get workflow from initial
+    workflow_out <- if (control$save_workflow) object else NULL
 
     unsummarized <-
       initial |>
@@ -408,7 +408,7 @@ tune_sim_anneal_workflow <-
         eval_time_target = opt_metric_time,
         outcomes = y_names,
         rset_info = rset_info,
-        workflow = object
+        workflow = workflow_out
       ) |>
       update_config(prefix = "initial", save_pred = control$save_pred)
 
@@ -441,7 +441,7 @@ tune_sim_anneal_workflow <-
           eval_time_target = opt_metric_time,
           outcomes = y_names,
           rset_info = rset_info,
-          workflow = object
+          workflow = workflow_out
         )
 
       .stash_last_result(out)
@@ -574,7 +574,7 @@ tune_sim_anneal_workflow <-
           eval_time_target = opt_metric_time,
           outcomes = y_names,
           rset_info = rset_info,
-          workflow = object
+          workflow = workflow_out
         )
 
       ## -----------------------------------------------------------------------------
