@@ -293,3 +293,44 @@ test_that("set event-level", {
   rev_dir_check <- all(results_second$sensitivity < results_second$specificity)
   expect_true(rev_dir_check)
 })
+
+test_that("tune_sim_anneal respects save_workflow", {
+  skip_on_cran()
+
+  expect_silent({
+    set.seed(1)
+    res_no_wf <- rec_wflow |>
+      tune_sim_anneal(
+        cell_folds,
+        iter = 2,
+        control = control_sim_anneal(
+          verbose = FALSE,
+          verbose_iter = FALSE,
+          save_workflow = FALSE,
+          workflow_size = 0
+        )
+      )
+  })
+  expect_null(extract_workflow(res_no_wf))
+
+  suppressMessages(
+    expect_message(
+      {
+        set.seed(1)
+        res_with_wf <- rec_wflow |>
+          tune_sim_anneal(
+            cell_folds,
+            iter = 2,
+            control = control_sim_anneal(
+              verbose = FALSE,
+              verbose_iter = FALSE,
+              save_workflow = TRUE,
+              workflow_size = 0
+            )
+          )
+      },
+      regexp = "save_workflow"
+    )
+  )
+  expect_equal(extract_workflow(res_with_wf), rec_wflow)
+})
